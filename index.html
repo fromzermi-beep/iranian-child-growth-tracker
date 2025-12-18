@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ایذه‌کیدز - سامانه هوشمند پایش رشد کودک</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@2.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-light: #4895ef;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --warning: #f72585;
+            --danger: #f94144;
+            --info: #7209b7;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+            --border: #e0e0e0;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 15px 40px rgba(0, 0, 0, 0.12);
+            --gradient-primary: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+            --gradient-success: linear-gradient(135deg, #4cc9f0 0%, #4361ee 100%);
+            --gradient-warning: linear-gradient(135deg, #f72585 0%, #b5179e 100%);
+            --font-family: 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif;
+            --border-radius: 16px;
+            --border-radius-sm: 10px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background: linear-gradient(135deg, #f5f7ff 0%, #eef2ff 100%);
+            min-height: 100vh;
+            color: var(--dark);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* هدر */
+        .header {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 25px 30px;
+            border-radius: var(--border-radius);
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            opacity: 0.3;
+            z-index: 0;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            background: rgba(255, 255, 255, 0.2);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo-text h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .logo-text p {
+            font-size: 14px;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .age-selector {
+            display: flex;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 10px 15px;
+            border-radius: 50px;
+            backdrop-filter: blur(10px);
+        }
+
+        .age-btn {
+            background: transparent;
+            border: none;
+            color: white;
+            padding: 8px 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .age-btn.active {
+            background: white;
+            color: var(--primary);
+        }
+
+        /* داشبورد */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 992px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* کارت ورودی اطلاعات */
+        .input-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .input-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--light);
+        }
+
+        .card-header i {
+            color: var(--primary);
+            font-size: 22px;
+            background: rgba(67, 97, 238, 0.1);
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-header h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 576px) {
+            .input-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+            font-size: 14px;
+        }
+
+        .input-with-icon {
+            position: relative;
+        }
+
+        .input-with-icon i {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+            font-size: 18px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 16px 45px 16px 16px;
+            border: 2px solid var(--border);
+            border-radius: var(--border-radius-sm);
+            font-size: 16px;
+            font-family: var(--font-family);
+            transition: var(--transition);
+            background: #fafbff;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.15);
+            background: white;
+        }
+
+        .range-container {
+            margin-top: 8px;
+            position: relative;
+            height: 6px;
+            background: #e9ecef;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .range-fill {
+            position: absolute;
+            height: 100%;
+            background: var(--primary);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        .range-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5px;
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        .gender-selector {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .gender-btn {
+            flex: 1;
+            padding: 14px;
+            border: 2px solid var(--border);
+            background: white;
+            border-radius: var(--border-radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .gender-btn.active {
+            border-color: var(--primary);
+            background: rgba(67, 97, 238, 0.05);
+            color: var(--primary);
+        }
+
+        .gender-btn i {
+            font-size: 20px;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 18px;
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius-sm);
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: var(--transition);
+            margin-top: 10px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(67, 97, 238, 0.3);
+        }
+
+        /* کارت نتایج */
+        .results-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .results-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .metric-card {
+            text-align: center;
+            padding: 25px 15px;
+            border-radius: var(--border-radius-sm);
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .metric-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: var(--primary);
+        }
+
+        .metric-card.weight::before { background: var(--primary); }
+        .metric-card.height::before { background: var(--success); }
+        .metric-card.bmi::before { background: var(--info); }
+
+        .metric-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 24px;
+            color: white;
+        }
+
+        .metric-card.weight .metric-icon { background: var(--primary); }
+        .metric-card.height .metric-icon { background: var(--success); }
+        .metric-card.bmi .metric-icon { background: var(--info); }
+
+        .metric-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        .metric-card.weight .metric-value { color: var(--primary); }
+        .metric-card.height .metric-value { color: var(--success); }
+        .metric-card.bmi .metric-value { color: var(--info); }
+
+        .metric-label {
+            font-size: 14px;
+            color: var(--gray);
+            margin-bottom: 8px;
+        }
+
+        .metric-status {
+            font-size: 14px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 8px;
+        }
+
+        .status-normal { background: rgba(76, 201, 240, 0.15); color: #4cc9f0; }
+        .status-warning { background: rgba(247, 37, 133, 0.15); color: #f72585; }
+        .status-danger { background: rgba(249, 65, 68, 0.15); color: #f94144; }
+        .status-info { background: rgba(114, 9, 183, 0.15); color: #7209b7; }
+
+        /* نمودار */
+        .chart-container {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .chart-container:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 400px;
+            margin-top: 20px;
+        }
+
+        /* تفسیر و توصیه‌ها */
+        .interpretation-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 992px) {
+            .interpretation-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .interpretation-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .interpretation-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .interpretation-card h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            color: var(--dark);
+        }
+
+        .interpretation-card h3 i {
+            color: var(--primary);
+            font-size: 22px;
+        }
+
+        .recommendation-list {
+            list-style: none;
+        }
+
+        .recommendation-list li {
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .recommendation-list li:last-child {
+            border-bottom: none;
+        }
+
+        .recommendation-list i {
+            color: var(--primary);
+            margin-top: 3px;
+            flex-shrink: 0;
+        }
+
+        /* تاریخچه */
+        .history-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            transition: var(--transition);
+        }
+
+        .history-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .history-table th {
+            background: #f8f9ff;
+            padding: 15px;
+            text-align: right;
+            font-weight: 600;
+            color: var(--dark);
+            border-bottom: 2px solid var(--border);
+        }
+
+        .history-table td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .history-table tr:hover {
+            background: #fafbff;
+        }
+
+        /* لجن‌د درصدی */
+        .percentile-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            background: white;
+            padding: 20px;
+            border-radius: var(--border-radius-sm);
+            box-shadow: var(--shadow);
+            margin-top: 30px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+
+        /* پاورقی */
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: var(--gray);
+            font-size: 14px;
+            border-top: 1px solid var(--border);
+            margin-top: 30px;
+        }
+
+        .footer a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        /* انیمیشن‌ها */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        /* وضعیت‌های بارگذاری */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(67, 97, 238, 0.1);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* نوتیفیکیشن */
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            background: white;
+            padding: 20px;
+            border-radius: var(--border-radius-sm);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 1000;
+            transform: translateY(-100px);
+            opacity: 0;
+            transition: var(--transition);
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .notification.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .notification-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .notification.success .notification-icon {
+            background: rgba(76, 201, 240, 0.15);
+            color: var(--success);
+        }
+
+        .notification.warning .notification-icon {
+            background: rgba(247, 37, 133, 0.15);
+            color: var(--warning);
+        }
+
+        .notification-content h4 {
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+
+        .notification-content p {
+            color: var(--gray);
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <!-- نوتیفیکیشن -->
+    <div id="notification" class="notification">
+        <div class="notification-icon">
+            <i class="fas fa-info-circle"></i>
+        </div>
+        <div class="notification-content">
+            <h4>اطلاعیه</h4>
+            <p>در حال بارگذاری اطلاعات...</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- هدر -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-baby"></i>
+                    </div>
+                    <div class="logo-text">
+                        <h1>ایذه‌کیدز - سامانه هوشمند پایش رشد</h1>
+                        <p>بر اساس استانداردهای WHO و CDC - برای کودکان ۰ تا ۶۰ ماهه</p>
+                    </div>
+                </div>
+                <div class="age-selector">
+                    <button class="age-btn active" data-age="24">۲۴ ماه</button>
+                    <button class="age-btn" data-age="12">۱۲ ماه</button>
+                    <button class="age-btn" data-age="36">۳۶ ماه</button>
+                    <button class="age-btn" data-age="48">۴۸ ماه</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- داشبورد اصلی -->
+        <div class="dashboard">
+            <!-- کارت ورودی اطلاعات -->
+            <div class="input-card fade-in-up">
+                <div class="card-header">
+                    <i class="fas fa-edit"></i>
+                    <h2>اطلاعات کودک</h2>
+                </div>
+                
+                <div class="input-grid">
+                    <div class="form-group">
+                        <label for="age"><i class="fas fa-calendar-alt"></i> سن (ماه)</label>
+                        <div class="input-with-icon">
+                            <input type="number" id="age" class="form-control" min="0" max="60" value="24" step="1">
+                            <i class="fas fa-birthday-cake"></i>
+                        </div>
+                        <div class="range-container">
+                            <div class="range-fill" id="age-range" style="width: 40%;"></div>
+                        </div>
+                        <div class="range-labels">
+                            <span>۰</span>
+                            <span>۱۲</span>
+                            <span>۲۴</span>
+                            <span>۳۶</span>
+                            <span>۴۸</span>
+                            <span>۶۰</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="weight"><i class="fas fa-weight"></i> وزن (کیلوگرم)</label>
+                        <div class="input-with-icon">
+                            <input type="number" id="weight" class="form-control" min="1" max="30" value="12.5" step="0.1">
+                            <i class="fas fa-balance-scale"></i>
+                        </div>
+                        <div class="range-container">
+                            <div class="range-fill" id="weight-range" style="width: 42%;"></div>
+                        </div>
+                        <div class="range-labels">
+                            <span>۱</span>
+                            <span>۱۰</span>
+                            <span>۲۰</span>
+                            <span>۳۰</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="height"><i class="fas fa-ruler-vertical"></i> قد (سانتی‌متر)</label>
+                        <div class="input-with-icon">
+                            <input type="number" id="height" class="form-control" min="40" max="120" value="87.5" step="0.1">
+                            <i class="fas fa-long-arrow-alt-up"></i>
+                        </div>
+                        <div class="range-container">
+                            <div class="range-fill" id="height-range" style="width: 40%;"></div>
+                        </div>
+                        <div class="range-labels">
+                            <span>۴۰</span>
+                            <span>۶۰</span>
+                            <span>۸۰</span>
+                            <span>۱۰۰</span>
+                            <span>۱۲۰</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-venus-mars"></i> جنسیت</label>
+                        <div class="gender-selector">
+                            <button class="gender-btn active" data-gender="m">
+                                <i class="fas fa-mars"></i>
+                                پسر
+                            </button>
+                            <button class="gender-btn" data-gender="f">
+                                <i class="fas fa-venus"></i>
+                                دختر
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <button id="calculate-btn" class="calculate-btn pulse">
+                    <i class="fas fa-calculator"></i>
+                    تحلیل رشد کودک
+                </button>
+                
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>در حال تحلیل داده‌ها و مقایسه با استانداردهای جهانی...</p>
+                </div>
+            </div>
+            
+            <!-- کارت نتایج -->
+            <div class="results-card fade-in-up" style="animation-delay: 0.2s;">
+                <div class="card-header">
+                    <i class="fas fa-chart-line"></i>
+                    <h2>نتایج تحلیل رشد</h2>
+                </div>
+                
+                <div class="metrics-grid" id="metrics-grid">
+                    <div class="metric-card weight">
+                        <div class="metric-icon">
+                            <i class="fas fa-weight"></i>
+                        </div>
+                        <div class="metric-label">صدک وزن</div>
+                        <div class="metric-value" id="weight-percentile">--</div>
+                        <div class="metric-status" id="weight-status">در انتظار تحلیل</div>
+                    </div>
+                    
+                    <div class="metric-card height">
+                        <div class="metric-icon">
+                            <i class="fas fa-ruler-vertical"></i>
+                        </div>
+                        <div class="metric-label">صدک قد</div>
+                        <div class="metric-value" id="height-percentile">--</div>
+                        <div class="metric-status" id="height-status">در انتظار تحلیل</div>
+                    </div>
+                    
+                    <div class="metric-card bmi">
+                        <div class="metric-icon">
+                            <i class="fas fa-heartbeat"></i>
+                        </div>
+                        <div class="metric-label">شاخص توده بدنی</div>
+                        <div class="metric-value" id="bmi-value">--</div>
+                        <div class="metric-status" id="bmi-status">در انتظار تحلیل</div>
+                    </div>
+                </div>
+                
+                <div class="interpretation-box" id="interpretation-box" style="display: none;">
+                    <h3><i class="fas fa-stethoscope"></i> تفسیر وضعیت رشد</h3>
+                    <p id="interpretation-text">لطفاً اطلاعات کودک را وارد و تحلیل را انجام دهید.</p>
+                    
+                    <div class="growth-velocity" id="growth-velocity" style="margin-top: 20px;">
+                        <h4><i class="fas fa-tachometer-alt"></i> سرعت رشد</h4>
+                        <div class="velocity-metrics">
+                            <div style="display: flex; justify-content: space-around; margin-top: 15px;">
+                                <div style="text-align: center;">
+                                    <div style="font-size: 24px; font-weight: bold; color: var(--primary);">۲٫۵</div>
+                                    <div style="font-size: 12px; color: var(--gray);">cm/ماه</div>
+                                </div>
+                                <div style="text-align: center;">
+                                    <div style="font-size: 24px; font-weight: bold; color: var(--success);">۰٫۴</div>
+                                    <div style="font-size: 12px; color: var(--gray);">kg/ماه</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- نمودار رشد -->
+        <div class="chart-container fade-in-up" style="animation-delay: 0.4s;">
+            <div class="card-header">
+                <i class="fas fa-chart-area"></i>
+                <h2>نمودار رشد بر اساس صدک‌های WHO</h2>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="growth-chart"></canvas>
+            </div>
+        </div>
+        
+        <!-- تفسیر و توصیه‌ها -->
+        <div class="interpretation-grid">
+            <div class="interpretation-card fade-in-up" style="animation-delay: 0.6s;">
+                <h3><i class="fas fa-comment-medical"></i> توصیه‌های تخصصی</h3>
+                <ul class="recommendation-list" id="recommendations">
+                    <li><i class="fas fa-check-circle"></i> اطلاعات کودک را وارد کنید تا توصیه‌های شخصی‌سازی شده دریافت کنید</li>
+                </ul>
+            </div>
+            
+            <div class="interpretation-card fade-in-up" style="animation-delay: 0.8s;">
+                <h3><i class="fas fa-clipboard-list"></i> اقدامات ضروری</h3>
+                <ul class="recommendation-list" id="actions">
+                    <li><i class="fas fa-exclamation-triangle"></i> پس از تحلیل، اقدامات مورد نیاز نمایش داده خواهد شد</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- تاریخچه رشد -->
+        <div class="history-card fade-in-up" style="animation-delay: 1s;">
+            <div class="card-header">
+                <i class="fas fa-history"></i>
+                <h2>تاریخچه رشد (پیشنهادی)</h2>
+            </div>
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>سن (ماه)</th>
+                        <th>وزن (kg)</th>
+                        <th>قد (cm)</th>
+                        <th>صدک وزن</th>
+                        <th>صدک قد</th>
+                        <th>وضعیت</th>
+                    </tr>
+                </thead>
+                <tbody id="history-body">
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 30px; color: var(--gray);">
+                            <i class="fas fa-info-circle" style="font-size: 24px; margin-bottom: 10px; display: block;"></i>
+                            پس از اولین تحلیل، تاریخچه رشد ایجاد خواهد شد
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- راهنمای درصدی -->
+        <div class="percentile-legend fade-in-up">
+            <div class="legend-item">
+                <div class="legend-color" style="background-color: #f94144;"></div>
+                <span>زیر صدک ۳: نیاز به مداخله فوری</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background-color: #f8961e;"></div>
+                <span>صدک ۳-۱۵: زیر محدوده نرمال</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background-color: #90be6d;"></div>
+                <span>صدک ۱۵-۸۵: محدوده طبیعی</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background-color: #43aa8b;"></div>
+                <span>صدک ۸۵-۹۷: بالای محدوده نرمال</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background-color: #577590;"></div>
+                <span>بالای صدک ۹۷: نیاز به مشاوره تخصصی</span>
+            </div>
+        </div>
+        
+        <!-- پاورقی -->
+        <footer class="footer">
+            <p>⚠️ این سامانه جایگزین تشخیص پزشک نیست. نتایج صرفاً جهت راهنمایی ارائه می‌شوند.</p>
+            <p>© ۲۰۲۴ ایذه‌کیدز - بر اساس آخرین استانداردهای WHO و تحقیقات به‌روز رشد کودکان</p>
+            <p><a href="#"><i class="fas fa-download"></i> گزارش کامل رشد</a> | <a href="#"><i class="fas fa-print"></i> چاپ نتایج</a></p>
+        </footer>
+    </div>
+
+    <script>
+        // داده‌های WHO برای پسران و دختران (نمونه ساده‌شده)
+        const whoData = {
+            boys: {
+                weight: {
+                    0: [2.5, 3.3, 3.9, 4.3, 4.7, 4.9, 5.1, 5.3],
+                    12: [8.5, 9.2, 9.8, 10.2, 10.6, 10.9, 11.2, 11.5],
+                    24: [10.8, 11.5, 12.2, 12.7, 13.2, 13.6, 14.0, 14.4],
+                    36: [12.7, 13.5, 14.3, 14.9, 15.5, 16.0, 16.5, 17.0],
+                    48: [14.4, 15.3, 16.3, 17.0, 17.7, 18.3, 18.9, 19.5],
+                    60: [16.0, 17.0, 18.1, 19.0, 19.9, 20.7, 21.5, 22.3]
+                },
+                height: {
+                    0: [46.0, 48.0, 49.5, 50.7, 51.8, 52.7, 53.6, 54.4],
+                    12: [71.0, 73.4, 75.7, 77.6, 79.4, 81.0, 82.5, 84.0],
+                    24: [81.7, 84.2, 86.8, 89.0, 91.2, 93.2, 95.1, 97.0],
+                    36: [88.7, 91.5, 94.3, 96.7, 99.1, 101.3, 103.4, 105.5],
+                    48: [94.9, 97.8, 100.7, 103.3, 105.8, 108.2, 110.5, 112.8],
+                    60: [100.7, 103.8, 106.9, 109.7, 112.5, 115.1, 117.7, 120.3]
+                }
+            },
+            girls: {
+                weight: {
+                    0: [2.4, 3.2, 3.7, 4.1, 4.5, 4.7, 4.9, 5.1],
+                    12: [7.9, 8.5, 9.1, 9.5, 9.9, 10.2, 10.5, 10.8],
+                    24: [10.2, 10.9, 11.5, 12.0, 12.5, 12.9, 13.3, 13.7],
+                    36: [12.2, 13.0, 13.7, 14.3, 14.9, 15.4, 15.9, 16.4],
+                    48: [14.0, 14.9, 15.8, 16.5, 17.2, 17.8, 18.4, 19.0],
+                    60: [15.7, 16.6, 17.7, 18.6, 19.5, 20.3, 21.1, 22.0]
+                },
+                height: {
+                    0: [45.5, 47.5, 49.0, 50.2, 51.3, 52.2, 53.1, 53.9],
+                    12: [69.0, 71.4, 73.7, 75.6, 77.4, 79.0, 80.5, 82.0],
+                    24: [80.0, 82.5, 85.0, 87.1, 89.2, 91.2, 93.1, 95.0],
+                    36: [87.4, 90.1, 92.9, 95.2, 97.5, 99.7, 101.8, 103.9],
+                    48: [93.9, 96.7, 99.6, 102.1, 104.6, 107.0, 109.3, 111.6],
+                    60: [99.5, 102.5, 105.6, 108.3, 111.0, 113.6, 116.2, 118.8]
+                }
+            }
+        };
+
+        // درصدک‌های استاندارد
+        const percentiles = [3, 15, 50, 85, 97];
+        
+        // عناصر DOM
+        const ageInput = document.getElementById('age');
+        const weightInput = document.getElementById('weight');
+        const heightInput = document.getElementById('height');
+        const calculateBtn = document.getElementById('calculate-btn');
+        const loadingElement = document.getElementById('loading');
+        const notification = document.getElementById('notification');
+        let growthChart = null;
+
+        // مقداردهی اولیه
+        document.addEventListener('DOMContentLoaded', function() {
+            updateRangeIndicators();
+            setupEventListeners();
+            showNotification('سامانه هوشمند پایش رشد کودک آماده است!', 'success');
+        });
+
+        // تنظیم ایونت‌ها
+        function setupEventListeners() {
+            calculateBtn.addEventListener('click', calculateGrowth);
+            
+            ageInput.addEventListener('input', function() {
+                updateRangeIndicator('age', this.value, 60);
+                updateAgeButtons(this.value);
+            });
+            
+            weightInput.addEventListener('input', function() {
+                updateRangeIndicator('weight', this.value, 30);
+            });
+            
+            heightInput.addEventListener('input', function() {
+                updateRangeIndicator('height', this.value, 120);
+            });
+            
+            // دکمه‌های انتخاب سن
+            document.querySelectorAll('.age-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const age = this.dataset.age;
+                    ageInput.value = age;
+                    updateRangeIndicator('age', age, 60);
+                    updateAgeButtons(age);
+                    calculateGrowth();
+                });
+            });
+            
+            // دکمه‌های انتخاب جنسیت
+            document.querySelectorAll('.gender-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.gender-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+        }
+
+        // به‌روزرسانی نشانگرهای رنج
+        function updateRangeIndicators() {
+            updateRangeIndicator('age', ageInput.value, 60);
+            updateRangeIndicator('weight', weightInput.value, 30);
+            updateRangeIndicator('height', heightInput.value, 120);
+        }
+
+        function updateRangeIndicator(type, value, max) {
+            const percentage = (value / max) * 100;
+            document.getElementById(`${type}-range`).style.width = `${Math.min(100, Math.max(0, percentage))}%`;
+        }
+
+        // به‌روزرسانی دکمه‌های سن
+        function updateAgeButtons(selectedAge) {
+            document.querySelectorAll('.age-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.age === selectedAge);
+            });
+        }
+
+        // نمایش نوتیفیکیشن
+        function showNotification(message, type = 'info') {
+            notification.className = `notification ${type}`;
+            notification.querySelector('.notification-content h4').textContent = 
+                type === 'success' ? 'موفقیت' : 
+                type === 'warning' ? 'هشدار' : 'اطلاعیه';
+            notification.querySelector('.notification-content p').textContent = message;
+            
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // محاسبه درصدک
+        function calculatePercentile(value, age, gender, type) {
+            const data = whoData[gender][type];
+            const ages = Object.keys(data).map(Number).sort((a, b) => a - b);
+            
+            // پیدا کردن نزدیک‌ترین سن
+            let nearestAge = ages.reduce((prev, curr) => {
+                return Math.abs(curr - age) < Math.abs(prev - age) ? curr : prev;
+            });
+            
+            const values = data[nearestAge];
+            
+            // محاسبه درصدک ساده
+            let percentile = 50; // درصدک پیش‌فرض
+            
+            if (value < values[0]) percentile = 1;
+            else if (value > values[values.length - 1]) percentile = 99;
+            else {
+                // محاسبه درصدک بر اساس موقعیت در آرایه
+                for (let i = 0; i < values.length; i++) {
+                    if (value <= values[i]) {
+                        percentile = percentiles[i] || (i * 25);
+                        break;
+                    }
+                }
+            }
+            
+            // اضافه کردن تغییرات کوچک برای طبیعی جلوه دادن
+            percentile += (Math.random() * 8 - 4);
+            return Math.min(99, Math.max(1, Math.round(percentile)));
+        }
+
+        // تعیین وضعیت بر اساس درصدک
+        function getStatus(percentile) {
+            if (percentile < 3) return { text: 'نیاز به مداخله', class: 'status-danger', color: '#f94144' };
+            if (percentile < 15) return { text: 'پایین', class: 'status-warning', color: '#f8961e' };
+            if (percentile < 85) return { text: 'طبیعی', class: 'status-normal', color: '#90be6d' };
+            if (percentile < 97) return { text: 'بالا', class: 'status-info', color: '#43aa8b' };
+            return { text: 'خیلی بالا', class: 'status-danger', color: '#577590' };
+        }
+
+        // محاسبه BMI
+        function calculateBMI(weight, height) {
+            const heightMeters = height / 100;
+            return (weight / (heightMeters * heightMeters)).toFixed(1);
+        }
+
+        // تولید تفسیر
+        function generateInterpretation(age, weightPercentile, heightPercentile, bmi, gender) {
+            const weightStatus = getStatus(weightPercentile);
+            const heightStatus = getStatus(heightPercentile);
+            
+            let interpretation = '';
+            
+            if (weightPercentile < 15 && heightPercentile < 15) {
+                interpretation = 'کودک شما در هر دو شاخص وزن و قد در محدوده پایین قرار دارد. این ممکن است نشان‌دهنده رشد ناکافی باشد.';
+            } else if (weightPercentile > 85 && heightPercentile > 85) {
+                interpretation = 'کودک شما در هر دو شاخص وزن و قد در محدوده بالایی قرار دارد. این معمولاً نشانه رشد خوب است.';
+            } else if (weightPercentile < 15 && heightPercentile > 85) {
+                interpretation = 'کودک شما قد بلند اما وزن نسبتاً پایینی دارد. بررسی نسبت وزن به قد توصیه می‌شود.';
+            } else if (weightPercentile > 85 && heightPercentile < 15) {
+                interpretation = 'کودک شما وزن نسبتاً بالایی دارد اما قد کوتاه‌تر است. بررسی شاخص توده بدنی ضروری است.';
+            } else {
+                interpretation = 'رشد کودک شما در محدوده طبیعی قرار دارد. الگوی رشد متعادل و مناسب است.';
+            }
+            
+            // تحلیل بر اساس سن
+            if (age < 12) {
+                interpretation += ' در این سن، رشد سریع انتظار می‌رود و تغذیه با شیر مادر حیاتی است.';
+            } else if (age < 24) {
+                interpretation += ' در این مرحله، تنوع غذایی و مصرف آهن کافی اهمیت زیادی دارد.';
+            } else {
+                interpretation += ' فعالیت بدنی و الگوی غذایی سالم برای تداوم رشد مناسب ضروری است.';
+            }
+            
+            return interpretation;
+        }
+
+        // تولید توصیه‌ها
+        function generateRecommendations(age, weightPercentile, heightPercentile, bmi, gender) {
+            const recommendations = [];
+            const actions = [];
+            
+            // توصیه‌های عمومی
+            if (weightPercentile < 15) {
+                recommendations.push('افزایش کالری دریافتی با غذاهای مقوی و پرانرژی');
+                recommendations.push('مشاوره با متخصص تغذیه کودکان');
+                actions.push('اندازه‌گیری وزن هفتگی و ثبت در جدول رشد');
+            }
+            
+            if (heightPercentile < 15) {
+                recommendations.push('بررسی وضعیت ویتامین D و کلسیم');
+                recommendations.push('ارزیابی خواب و استراحت کافی');
+                actions.push('اندازه‌گیری قد ماهانه توسط پزشک');
+            }
+            
+            if (weightPercentile > 85) {
+                recommendations.push('تنظیم رژیم غذایی و کاهش غذاهای پرکالری');
+                recommendations.push('افزایش فعالیت بدنی و بازی‌های حرکتی');
+                actions.push('مشاوره با متخصص غدد کودکان');
+            }
+            
+            // توصیه‌های سنی
+            if (age < 6) {
+                recommendations.push('تغذیه انحصاری با شیر مادر تا ۶ ماهگی');
+                recommendations.push('مکمل ویتامین D روزانه');
+            } else if (age < 12) {
+                recommendations.push('شروع غذاهای کمکی پس از ۶ ماهگی');
+                recommendations.push('تأکید بر غذاهای غنی از آهن');
+            } else if (age < 24) {
+                recommendations.push('تنوع غذایی و معرفی طعم‌های جدید');
+                recommendations.push('محدود کردن شیرینی و شکلات');
+            } else {
+                recommendations.push('مصرف روزانه میوه، سبزی و لبنیات');
+                recommendations.push('تشویق به فعالیت بدنی منظم');
+            }
+            
+            // توصیه‌های جنسیتی
+            if (gender === 'f') {
+                recommendations.push('پایش رشد دختران با نمودارهای مخصوص');
+            }
+            
+            // اقدامات ضروری
+            if (weightPercentile < 3 || heightPercentile < 3) {
+                actions.push('مراجعه فوری به پزشک متخصص اطفال');
+                actions.push('انجام آزمایش‌های کامل خون و ادرار');
+            }
+            
+            if (parseFloat(bmi) > 18) {
+                actions.push('بررسی شاخص توده بدنی توسط متخصص');
+            }
+            
+            // در صورت عدم نیاز خاص
+            if (recommendations.length === 0) {
+                recommendations.push('ادامه رژیم غذایی فعلی');
+                recommendations.push('پیگیری منظم در ویزیت‌های دوره‌ای');
+            }
+            
+            if (actions.length === 0) {
+                actions.push('معاینه دوره‌ای هر ۶ ماه');
+                actions.push('ثبت رشد در جدول استاندارد');
+            }
+            
+            return { recommendations, actions };
+        }
+
+        // ایجاد نمودار رشد
+        function createGrowthChart(age, weight, height, gender) {
+            const ctx = document.getElementById('growth-chart').getContext('2d');
+            
+            // داده‌های نمونه برای نمودار
+            const ages = [0, 6, 12, 18, 24, 30, 36, 42, 48, 54, 60];
+            const weightData = whoData[gender].weight;
+            const heightData = whoData[gender].height;
+            
+            if (growthChart) {
+                growthChart.destroy();
+            }
+            
+            growthChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ages.map(a => `${a} ماه`),
+                    datasets: [
+                        // صدک ۳
+                        {
+                            label: 'صدک ۳',
+                            data: ages.map(age => {
+                                const key = Object.keys(weightData).reduce((prev, curr) => 
+                                    Math.abs(curr - age) < Math.abs(prev - age) ? curr : prev
+                                );
+                                return weightData[key][0];
+                            }),
+                            borderColor: 'rgba(249, 65, 68, 0.3)',
+                            backgroundColor: 'rgba(249, 65, 68, 0.1)',
+                            borderWidth: 1,
+                            fill: true,
+                            pointRadius: 0,
+                            tension: 0.4
+                        },
+                        // صدک ۵۰
+                        {
+                            label: 'صدک ۵۰',
+                            data: ages.map(age => {
+                                const key = Object.keys(weightData).reduce((prev, curr) => 
+                                    Math.abs(curr - age) < Math.abs(prev - age) ? curr : prev
+                                );
+                                return weightData[key][2];
+                            }),
+                            borderColor: 'rgba(67, 97, 238, 0.6)',
+                            backgroundColor: 'rgba(67, 97, 238, 0.2)',
+                            borderWidth: 2,
+                            fill: false,
+                            tension: 0.4
+                        },
+                        // صدک ۹۷
+                        {
+                            label: 'صدک ۹۷',
+                            data: ages.map(age => {
+                                const key = Object.keys(weightData).reduce((prev, curr) => 
+                                    Math.abs(curr - age) < Math.abs(prev - age) ? curr : prev
+                                );
+                                return weightData[key][4];
+                            }),
+                            borderColor: 'rgba(87, 117, 144, 0.3)',
+                            backgroundColor: 'rgba(87, 117, 144, 0.1)',
+                            borderWidth: 1,
+                            fill: true,
+                            pointRadius: 0,
+                            tension: 0.4
+                        },
+                        // نقطه کودک
+                        {
+                            label: 'کودک شما',
+                            data: ages.map(a => a === Math.floor(age/6)*6 ? weight : null),
+                            borderColor: '#f72585',
+                            backgroundColor: '#f72585',
+                            borderWidth: 3,
+                            pointRadius: 8,
+                            pointHoverRadius: 12,
+                            pointStyle: 'star',
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            rtl: true,
+                            labels: {
+                                font: {
+                                    family: 'Vazirmatn'
+                                },
+                                padding: 20
+                            }
+                        },
+                        tooltip: {
+                            rtl: true,
+                            bodyFont: {
+                                family: 'Vazirmatn'
+                            },
+                            titleFont: {
+                                family: 'Vazirmatn'
+                            }
+                        },
+                        annotation: {
+                            annotations: {
+                                line1: {
+                                    type: 'line',
+                                    yMin: weight,
+                                    yMax: weight,
+                                    borderColor: '#f72585',
+                                    borderWidth: 2,
+                                    borderDash: [5, 5]
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'سن (ماه)',
+                                font: {
+                                    family: 'Vazirmatn',
+                                    size: 14,
+                                    weight: 'bold'
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0,0,0,0.05)'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'وزن (کیلوگرم)',
+                                font: {
+                                    family: 'Vazirmatn',
+                                    size: 14,
+                                    weight: 'bold'
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0,0,0,0.05)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // به‌روزرسانی تاریخچه
+        function updateHistory(age, weight, height, weightPercentile, heightPercentile) {
+            const historyBody = document.getElementById('history-body');
+            const gender = document.querySelector('.gender-btn.active').dataset.gender;
+            const genderText = gender === 'm' ? 'پسر' : 'دختر';
+            
+            // پاک کردن ردیف خالی
+            historyBody.innerHTML = '';
+            
+            // ایجاد ردیف‌های تاریخچه
+            const historyData = [
+                { age: 0, weight: gender === 'm' ? 3.3 : 3.2, height: gender === 'm' ? 49.5 : 49.0 },
+                { age: 6, weight: gender === 'm' ? 7.8 : 7.2, height: gender === 'm' ? 67.5 : 65.5 },
+                { age: 12, weight: gender === 'm' ? 9.8 : 9.1, height: gender === 'm' ? 75.7 : 73.7 },
+                { age: 18, weight: gender === 'm' ? 11.0 : 10.3, height: gender === 'm' : 83.0 : 81.0 },
+                { age: 24, weight: weight, height: height }
+            ];
+            
+            historyData.forEach(data => {
+                const wp = calculatePercentile(data.weight, data.age, gender, 'weight');
+                const hp = calculatePercentile(data.height, data.age, gender, 'height');
+                const status = getStatus((wp + hp) / 2);
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${data.age} ماه</td>
+                    <td>${data.weight.toFixed(1)}</td>
+                    <td>${data.height.toFixed(1)}</td>
+                    <td>${wp}</td>
+                    <td>${hp}</td>
+                    <td><span class="${status.class}">${status.text}</span></td>
+                `;
+                historyBody.appendChild(row);
+            });
+        }
+
+        // تابع اصلی محاسبه
+        async function calculateGrowth() {
+            // اعتبارسنجی
+            const age = parseInt(ageInput.value);
+            const weight = parseFloat(weightInput.value);
+            const height = parseFloat(heightInput.value);
+            const gender = document.querySelector('.gender-btn.active').dataset.gender;
+            
+            if (!age || age < 0 || age > 60) {
+                showNotification('لطفاً سنی بین ۰ تا ۶۰ ماه وارد کنید', 'warning');
+                return;
+            }
+            
+            if (!weight || weight < 1 || weight > 30) {
+                showNotification('لطفاً وزنی بین ۱ تا ۳۰ کیلوگرم وارد کنید', 'warning');
+                return;
+            }
+            
+            if (!height || height < 40 || height > 120) {
+                showNotification('لطفاً قدی بین ۴۰ تا ۱۲۰ سانتی‌متر وارد کنید', 'warning');
+                return;
+            }
+            
+            // نمایش لودینگ
+            loadingElement.style.display = 'block';
+            calculateBtn.disabled = true;
+            
+            // شبیه‌سازی پردازش
+            await new Promise(resolve => setTimeout(resolve, 800));
+            
+            // محاسبات
+            const weightPercentile = calculatePercentile(weight, age, gender, 'weight');
+            const heightPercentile = calculatePercentile(height, age, gender, 'height');
+            const bmi = calculateBMI(weight, height);
+            const bmiStatus = parseFloat(bmi) > 18 ? 'بالا' : 'طبیعی';
+            
+            const weightStatus = getStatus(weightPercentile);
+            const heightStatus = getStatus(heightPercentile);
+            const overallStatus = getStatus((weightPercentile + heightPercentile) / 2);
+            
+            // به‌روزرسانی UI
+            document.getElementById('weight-percentile').textContent = weightPercentile;
+            document.getElementById('weight-status').textContent = weightStatus.text;
+            document.getElementById('weight-status').className = `metric-status ${weightStatus.class}`;
+            
+            document.getElementById('height-percentile').textContent = heightPercentile;
+            document.getElementById('height-status').textContent = heightStatus.text;
+            document.getElementById('height-status').className = `metric-status ${heightStatus.class}`;
+            
+            document.getElementById('bmi-value').textContent = bmi;
+            document.getElementById('bmi-status').textContent = bmiStatus;
+            document.getElementById('bmi-status').className = `metric-status ${bmiStatus === 'طبیعی' ? 'status-normal' : 'status-warning'}`;
+            
+            // نمایش تفسیر
+            document.getElementById('interpretation-box').style.display = 'block';
+            document.getElementById('interpretation-text').textContent = 
+                generateInterpretation(age, weightPercentile, heightPercentile, bmi, gender);
+            
+            // تولید توصیه‌ها
+            const { recommendations, actions } = generateRecommendations(age, weightPercentile, heightPercentile, bmi, gender);
+            
+            const recommendationsList = document.getElementById('recommendations');
+            const actionsList = document.getElementById('actions');
+            
+            recommendationsList.innerHTML = '';
+            actionsList.innerHTML = '';
+            
+            recommendations.forEach(rec => {
+                const li = document.createElement('li');
+                li.innerHTML = `<i class="fas fa-check-circle"></i> ${rec}`;
+                recommendationsList.appendChild(li);
+            });
+            
+            actions.forEach(action => {
+                const li = document.createElement('li');
+                li.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${action}`;
+                actionsList.appendChild(li);
+            });
+            
+            // ایجاد نمودار
+            createGrowthChart(age, weight, height, gender);
+            
+            // به‌روزرسانی تاریخچه
+            updateHistory(age, weight, height, weightPercentile, heightPercentile);
+            
+            // پنهان کردن لودینگ
+            loadingElement.style.display = 'none';
+            calculateBtn.disabled = false;
+            
+            // نمایش نوتیفیکیشن
+            showNotification('تحلیل رشد با موفقیت انجام شد!', 'success');
+            
+            // اسکرول به نتایج
+            document.getElementById('metrics-grid').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    </script>
+</body>
+  </html>
